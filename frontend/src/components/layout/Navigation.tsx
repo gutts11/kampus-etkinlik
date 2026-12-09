@@ -1,24 +1,53 @@
-import { NavLink } from "react-router-dom";
-
-const navItems = [
-  { to: "/", label: "Ana Sayfa" },
-  { to: "/events", label: "Etkinlikler" },
-  { to: "/admin", label: "Yönetim" },
-  { to: "/login", label: "Giriş" },
-];
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 function Navigation() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
+
   return (
     <nav className="menu">
       <ul>
-        {navItems.map((item) => (
-          <li key={item.to}>
-            <NavLink to={item.to} end={item.to === "/"}>
-              {item.label}
-            </NavLink>
+        <li>
+          <NavLink to="/" end>
+            Ana Sayfa
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/events">Etkinlikler</NavLink>
+        </li>
+        {user ? (
+          <li>
+            <NavLink to="/admin">Yönetim</NavLink>
           </li>
-        ))}
+        ) : (
+          <>
+            <li>
+              <NavLink to="/login">Giriş</NavLink>
+            </li>
+            <li>
+              <NavLink to="/register">Kayıt</NavLink>
+            </li>
+          </>
+        )}
       </ul>
+      {user && (
+        <div className="menu-oturum">
+          <span className="kullanici-adi">{user.name}</span>
+          <button
+            type="button"
+            className="cikis-buton"
+            onClick={handleLogout}
+          >
+            Çıkış
+          </button>
+        </div>
+      )}
     </nav>
   );
 }

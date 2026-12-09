@@ -12,7 +12,7 @@ const routeTitles: { path: string; title: string; text?: string }[] = [
   {
     path: "/events",
     title: "Tüm Etkinlikler",
-    text: "Ekim ayında kampüste düzenlenen etkinlikler.",
+    text: "Kampüste düzenlenen tüm etkinlikler.",
   },
   { path: "/admin", title: "Etkinlik Yönetimi" },
   { path: "/admin/new", title: "Etkinlik Ekle" },
@@ -25,21 +25,28 @@ function Header() {
   const { pathname } = useLocation();
   const { events } = useEvents();
 
-  const detailMatch =
-    matchPath("/events/:id", pathname) ??
-    matchPath("/admin/:id/edit", pathname);
+  const detailMatch = matchPath("/events/:id", pathname);
+  const editMatch = matchPath("/admin/:id/edit", pathname);
 
-  const matchedEvent = detailMatch
-    ? findEventById(events, detailMatch.params.id ?? "")
-    : undefined;
+  const matchedEvent =
+    detailMatch || editMatch
+      ? findEventById(
+          events,
+          (detailMatch?.params.id ?? editMatch?.params.id) ?? ""
+        )
+      : undefined;
 
   const matchedRoute = routeTitles.find((r) => matchPath(r.path, pathname));
 
   const title = matchedEvent
     ? matchedEvent.title
-    : matchedRoute
-      ? matchedRoute.title
-      : "Sayfa Bulunamadı";
+    : editMatch
+      ? "Etkinlik Güncelle"
+      : detailMatch
+        ? "Etkinlik Detayı"
+        : matchedRoute
+          ? matchedRoute.title
+          : "Sayfa Bulunamadı";
 
   const text = matchedEvent
     ? `${matchedEvent.category} · ${matchedEvent.location}`
