@@ -17,7 +17,7 @@ export async function getEvents(
   if (params?.search && params.search.trim() !== "") {
     query.search = params.search.trim();
   }
-  if (params?.category && params.category !== "") {
+  if (params?.category) {
     query.category = params.category;
   }
   const response = await apiClient.get<CampusEvent[]>("/events", {

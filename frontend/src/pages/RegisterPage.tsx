@@ -1,6 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
+import * as authService from "../api/auth-service";
+import { useAuth } from "../context/AuthContext";
+import { getApiErrorMessage } from "../api/client";
 
 interface RegisterErrors {
   name?: string;
@@ -10,15 +14,21 @@ interface RegisterErrors {
 }
 
 function RegisterPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [errors, setErrors] = useState<RegisterErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [apiError, setApiError] = useState<string>("");
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setApiError("");
+
     const nextErrors: RegisterErrors = {};
     if (name.trim().length < 3) {
       nextErrors.name = "Ad soyad en az 3 karakter olmalı.";
@@ -33,15 +43,43 @@ function RegisterPage() {
       nextErrors.password2 = "Şifreler aynı değil.";
     }
     setErrors(nextErrors);
-    setSubmitted(Object.keys(nextErrors).length === 0);
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const cleanEmail = email.trim();
+      await authService.register({
+        name: name.trim(),
+        email: cleanEmail,
+        password,
+      });
+      await login({ email: cleanEmail, password });
+      navigate("/admin");
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        if (!err.response) {
+          setApiError("Sunucuya ulaşılamadı.");
+        } else if (err.response.status === 409) {
+          setApiError("Bu e-posta zaten kayıtlı.");
+        } else {
+          setApiError(getApiErrorMessage(err));
+        }
+      } else {
+        setApiError("Beklenmeyen bir hata oluştu.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <>
-      {submitted && (
-        <p className="mesaj mesaj-basari">
-          Form geçerli. Gerçek kayıt Sprint 10'da eklenecek.
-        </p>
+      {apiError && (
+        <div className="mesaj mesaj-hata" role="alert">
+          <p>{apiError}</p>
+        </div>
       )}
       <form className="form" noValidate onSubmit={handleSubmit}>
         <p className="alan">
@@ -89,8 +127,8 @@ function RegisterPage() {
           <span className="hata-metni">{errors.password2}</span>
         </p>
         <p className="form-butonlar">
-          <button type="submit" className="buton">
-            Kayıt ol
+          <button type="submit" className="buton" disabled={submitting}>
+            {submitting ? "Kayıt yapılıyor..." : "Kayıt ol"}
           </button>
         </p>
       </form>

@@ -1,8 +1,8 @@
 [https://muhammedalperenturan-frontend.vercel.app](https://muhammedalperenturan-frontend.vercel.app)
 
-# Kampüs Etkinlikleri — Fullstack Monorepo (Sprint 1 - 8)
+# Kampüs Etkinlikleri — Full-Stack Monorepo (Sprint 1 – 11)
 
-Bu proje deposu içerisinde ön yüz (`frontend/`) ve MongoDB destekli sunucu (`backend/`) katmanları birbirinden bağımsız iki modül olarak konumlandırılmıştır.
+Bu proje deposu içerisinde React + TypeScript ön yüz (`frontend/`) ve Node.js + Express + MongoDB + JWT sunucu (`backend/`) katmanları yan yana konumlandırılmış olup HTTP/JSON üzerinden haberleşir.
 
 ## Öğrenci Bilgileri
 
@@ -13,25 +13,27 @@ Bu proje deposu içerisinde ön yüz (`frontend/`) ve MongoDB destekli sunucu (`
 
 ---
 
-## 🚀 Hızlı Başlangıç (Kurulum ve Çalıştırma)
+## 🚀 Temiz Klonda Kurulum ve Çalıştırma
 
-### 1. Backend (Express + MongoDB REST API)
+### 1. Backend (Express + MongoDB + JWT REST API)
 ```bash
 cd backend
 npm install
-# .env.example dosyasını .env olarak kopyalayıp kendi MONGODB_URI bilginizi girin
+# .env.example dosyasını .env olarak kopyalayıp MONGODB_URI ve JWT_SECRET değerlerini girin
 npm run seed
 npm run dev
 ```
-Sunucu `http://localhost:3000` adresinde çalışır.
+Sunucu `http://localhost:3000` adresinde çalışır ve `CORS_ORIGIN=http://localhost:5173` adresine izin verir.
 
-### 2. Frontend (React + TypeScript Uygulaması)
+### 2. Frontend (React + TypeScript + Vite + Axios)
+Ayrı bir terminalde:
 ```bash
 cd frontend
 npm install
+# .env.example dosyasını .env olarak kopyalayın (VITE_API_BASE_URL=http://localhost:3000)
 npm run dev
 ```
-Ön yüz `http://localhost:5173` adresinde çalışır.
+Ön yüz `http://localhost:5173` adresinde açılır.
 
 ---
 
@@ -39,31 +41,30 @@ npm run dev
 
 ```
 kampus-etkinlik/
-├── frontend/                     # React + TypeScript + Vite (Sprint 4-6)
+├── frontend/                     # React + TypeScript + Vite + Axios (Sprint 4-6, 11)
 │   ├── src/
-│   │   ├── components/           # layout, events, forms bileşenleri
-│   │   ├── context/              # EventsContext.tsx
-│   │   ├── pages/                # 10 route sayfası
-│   │   └── utils/
+│   │   ├── api/                  # client.ts, event-service.ts, auth-service.ts
+│   │   ├── components/           # layout (ProtectedRoute dahil), events, forms
+│   │   ├── context/              # AuthContext.tsx, EventsContext.tsx
+│   │   ├── pages/                # 10 sayfa (yükleniyor, hata, boş durum ve yetki destekli)
+│   │   ├── types/                # campus-event.ts (_id, owner, User)
+│   │   └── utils/                # format-date.ts (GG-AA-YYYY <-> YYYY-AA-GG), validate-event.ts
+│   ├── .env.example
 │   ├── package.json
 │   └── README.md
-├── backend/                      # Node.js + Express + Mongoose (Sprint 7-8)
+├── backend/                      # Node.js + Express + Mongoose + JWT (Sprint 7-11)
 │   ├── src/
-│   │   ├── config/
-│   │   │   └── database.js       # MongoDB bağlantı modülü (connectDatabase)
-│   │   ├── controllers/
-│   │   │   └── event-controller.js
-│   │   ├── data/
-│   │   │   └── seed-events.js    # Seed verileri (6 özgün etkinlik)
-│   │   ├── models/
-│   │   │   └── event-model.js    # Mongoose Event şeması ve modeli
-│   │   ├── routes/
-│   │   │   └── event-routes.js
-│   │   ├── app.js                # Express app, middleware ve hata yakalayıcılar
-│   │   ├── seed.js               # Veritabanı seed script'i (npm run seed)
-│   │   └── server.js             # Sunucu başlatıcı ve port dinleyici
-│   ├── requests/
-│   │   └── kampus-api.json       # Postman v2.1 Test Koleksiyonu
+│   │   ├── config/               # database.js
+│   │   ├── controllers/          # auth-controller.js, event-controller.js
+│   │   ├── data/                 # seed-events.js (GG-AA-YYYY tarihli, geçmiş + gelecek 6 etkinlik)
+│   │   ├── middleware/           # auth.js (Bearer JWT doğrulama)
+│   │   ├── models/               # user-model.js, event-model.js (+ owner)
+│   │   ├── routes/               # auth-routes.js, event-routes.js
+│   │   ├── utils/                # date.js (parseDate, formatDate, todayStart)
+│   │   ├── app.js                # Express app, CORS_ORIGIN ve hata yakalayıcılar
+│   │   ├── seed.js               # Seed kullanıcısı ve etkinlikleri yükleyici
+│   │   └── server.js             # JWT_SECRET kontrolü ve sunucu başlatıcı
+│   ├── requests/                 # kampus-api.json & run-results.json
 │   ├── .env.example
 │   ├── .gitignore
 │   ├── package.json
@@ -74,11 +75,17 @@ kampus-etkinlik/
 
 ---
 
-## 📡 Backend REST API Sözleşmesi (Sprint 8)
+## 📡 Backend REST API Sözleşmesi (Sprint 9 – 11)
 
-| Method | Endpoint | Amaç | Başarılı | Hata |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/health` | Sunucu sağlık durumu ve öğrenci no (`2011012045`) | `200 OK` | — |
-| **GET** | `/events` | MongoDB etkinlik listesi (`?category=` destekli) | `200 OK` | — |
-| **GET** | `/events/:id` | MongoDB `_id` ile tekil etkinlik detay (`isValidObjectId` kontrollü) | `200 OK` | `404 Not Found` |
-| **POST** | `/events` | Yeni etkinlik ekleme (Schema doğrulaması ile kalıcı kayıt) | `201 Created` | `400 Bad Request` |
+| Method | Endpoint | Yetki | Amaç | Başarılı | Hata |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **GET** | `/health` | Açık | Sunucu sağlık kontrolü (`student: "2011012045"`) | `200` | — |
+| **POST** | `/auth/register` | Açık | Kullanıcı kaydı (`bcrypt` hash, `passwordHash` gizli) | `201` | `400, 409` |
+| **POST** | `/auth/login` | Açık | Kullanıcı girişi (`{ token, user }`) | `200` | `400, 401` |
+| **GET** | `/auth/me` | Bearer JWT | Mevcut oturum kullanıcısı | `200` | `401` |
+| **GET** | `/events` | Açık | Etkinlik listesi (`?search=` ve `?category=`) | `200` | — |
+| **GET** | `/events/upcoming` | Açık | Yaklaşan etkinlikler (`date >= today`) | `200` | — |
+| **GET** | `/events/:id` | Açık | Tekil etkinlik detayı | `200` | `404` |
+| **POST** | `/events` | Bearer JWT | Yeni etkinlik oluşturma (`owner` token'dan) | `201` | `400, 401` |
+| **PATCH** | `/events/:id` | Sahip JWT | Etkinlik güncelleme (sadece sahibi) | `200` | `400, 401, 403, 404` |
+| **DELETE** | `/events/:id` | Sahip JWT | Etkinlik silme (sadece sahibi, `204` boş gövde) | `204` | `401, 403, 404` |

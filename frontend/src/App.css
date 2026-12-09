@@ -77,6 +77,38 @@ h3 {
 .menu {
   background: var(--renk-ana);
   padding: 0 var(--bosluk-s) var(--bosluk-s);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.menu-oturum {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.kullanici-adi {
+  color: var(--renk-baslik-yazi);
+  font-weight: 700;
+}
+
+.cikis-buton {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 2px solid var(--renk-baslik-yazi);
+  border-radius: var(--kose);
+  background: transparent;
+  color: var(--renk-baslik-yazi);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cikis-buton:hover {
+  background: var(--renk-ana-koyu);
 }
 
 .menu ul {

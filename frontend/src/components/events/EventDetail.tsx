@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { CampusEvent } from "../../types/campus-event";
+import { useAuth } from "../../context/AuthContext";
 import { formatDate } from "../../utils/format-date";
 
 interface EventDetailProps {
@@ -7,6 +8,9 @@ interface EventDetailProps {
 }
 
 function EventDetail({ event }: EventDetailProps) {
+  const { user } = useAuth();
+  const isOwner = Boolean(user && user._id === event.owner);
+
   return (
     <article className="detay">
       <div className="detay-ust">
@@ -26,12 +30,13 @@ function EventDetail({ event }: EventDetailProps) {
           <dl>
             <dt>Tarih</dt>
             <dd>
-              <time dateTime={`${event.date}T${event.time}`}>
-                {formatDate(event.date)}, {event.time}
+              <time dateTime={event.date}>
+                {formatDate(event.date)}
+                {event.time ? `, ${event.time}` : ""}
               </time>
             </dd>
             <dt>Yer</dt>
-            <dd>{event.location}</dd>
+            <dd>{event.location || "Belirtilmedi"}</dd>
             <dt>Kategori</dt>
             <dd>{event.category}</dd>
             <dt>Kontenjan</dt>
@@ -40,14 +45,16 @@ function EventDetail({ event }: EventDetailProps) {
         </section>
       </div>
       <h2>Açıklama</h2>
-      <p>{event.description}</p>
+      <p>{event.description || "Açıklama bulunmuyor."}</p>
       <p className="form-butonlar">
         <Link className="buton" to="/events">
-          Listeye dön
+          &larr; Listeye dön
         </Link>
-        <Link className="buton" to={`/admin/${event.id}/edit`}>
-          Bu etkinliği güncelle
-        </Link>
+        {isOwner && (
+          <Link className="buton" to={`/admin/${event._id}/edit`}>
+            Bu etkinliği güncelle
+          </Link>
+        )}
       </p>
     </article>
   );
