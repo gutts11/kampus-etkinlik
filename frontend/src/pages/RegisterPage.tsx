@@ -48,15 +48,13 @@ function RegisterPage() {
     }
 
     setSubmitting(true);
+    const cleanEmail = email.trim();
     try {
-      const cleanEmail = email.trim();
       await authService.register({
         name: name.trim(),
         email: cleanEmail,
         password,
       });
-      await login({ email: cleanEmail, password });
-      navigate("/admin");
     } catch (err) {
       if (axios.isAxiosError(err)) {
         if (!err.response) {
@@ -69,6 +67,15 @@ function RegisterPage() {
       } else {
         setApiError("Beklenmeyen bir hata oluştu.");
       }
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      await login({ email: cleanEmail, password });
+      navigate("/admin");
+    } catch {
+      navigate("/login");
     } finally {
       setSubmitting(false);
     }
